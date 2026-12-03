@@ -221,14 +221,21 @@ def inspect_log(path):
 
 
 def main():
-    DOCS_DIR.mkdir(parents=True, exist_ok=True)
-
     log_files = sorted(
         (p for p in LOG_DIR.glob("*.log") if p.is_file()),
         key=lambda p: p.name,
     )
+    if not log_files:
+        raise SystemExit(
+            f"No .log files found in {LOG_DIR}. Extract logs.zip into the repository "
+            "root before running this legacy inventory. Existing reports were not changed. "
+            "The canonical cleaner reads logs.zip directly: python scripts/clean_logs.py --all"
+        )
 
     results = [inspect_log(path) for path in log_files]
+    if any(result.get("read_error") for result in results):
+        raise SystemExit("One or more log files could not be read; existing reports were not changed.")
+    DOCS_DIR.mkdir(parents=True, exist_ok=True)
 
     nonempty = [r for r in results if not r.get("empty_file", False)]
     all_timestamps = [
@@ -295,11 +302,19 @@ def main():
 
     report = f"""# Historical HPC Snapshot Dataset Inventory
 
+## Scope
+
+This legacy inventory inspects extracted comma-separated logs, before canonical
+cleaning. Its malformed/missing-field counts are not the accepted/rejected
+counts from the two-format cleaner. For the canonical dataset and quality
+policy, see [cleaning.md](cleaning.md) and [schema.md](schema.md).
+
 ## Source and access
 
 - **Repository location:** `logs/*.log`
 - **Access method:** Read the plain-text log files from the local repository checkout.
 - **Archive:** `logs.zip` is also present in the repository root.
+- **Prerequisite:** Extract `logs.zip` into the repository root to create `logs/`.
 - **Inspection script:** `scripts/inventory.py`
 - **Machine-readable results:** `docs/inventory_results.json`
 

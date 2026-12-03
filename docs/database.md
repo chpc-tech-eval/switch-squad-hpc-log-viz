@@ -1,8 +1,8 @@
 # Local time-series database
 
-This guide covers the local TimescaleDB setup for Issue #7. The database stores
+This guide covers TimescaleDB setup and reference information. The database stores
 cleaned cluster snapshots using the canonical schema from [schema.md](schema.md).
-Historical CSV loading is covered by Issue #8.
+For cleaning, loading, verification and Grafana, use the complete [workflow](workflow.md).
 
 ## Deployment and connection
 
@@ -32,84 +32,39 @@ The host port is bound to the laptop's loopback address.
 If another service is added to this Compose project, it can connect using the
 service name `db` and port `5432`.
 
-## Prerequisites and working folder
+## First-time setup — Windows PowerShell
 
-- Install Docker Desktop with its WSL 2 backend and Linux containers enabled.
-- Keep Docker Desktop running while using the database.
-- Have Git and a checkout of this repository containing `compose.yaml` and
-  `db/schema.sql`.
-- Run the commands below in Windows PowerShell, one at a time. Stop on errors.
-
-To get a new checkout after these files are merged into `main`:
+Use Python 3.13 and Docker Desktop with Linux containers. Run inside the
+repository checkout with Docker Desktop running. Stop on errors.
 
 ```powershell
-git clone https://github.com/chpc-tech-eval/switch-squad-hpc-log-viz.git
-Set-Location .\switch-squad-hpc-log-viz
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements-dev.txt
+.\.venv\Scripts\python.exe -m scripts.project init-env
+docker --context desktop-linux compose config --quiet
+docker --context desktop-linux compose up -d --wait --wait-timeout 180 db
+.\.venv\Scripts\python.exe -m scripts.project setup
 ```
 
-For an existing checkout, open its folder in File Explorer, type `powershell`
-in the address bar and press Enter. Confirm the working folder:
+`init-env` generates all three required settings: `POSTGRES_PASSWORD`,
+`GRAFANA_DB_PASSWORD` and `GRAFANA_ADMIN_PASSWORD`. Existing credentials are
+preserved. `.env` is ignored by Git; do not commit it or display its contents.
+Keep the existing credentials when reusing an existing database volume.
+
+`setup` applies `db/schema.sql` and creates/configures the `grafana_reader`
+account with SELECT access to the snapshot table. Starting the database alone,
+or applying only the schema SQL, does not complete Grafana account setup.
+The commands above start only `db`. After loading and verifying the data using
+[workflow.md](workflow.md), start Grafana:
 
 ```powershell
-git status
-Test-Path .\compose.yaml
+docker --context desktop-linux compose up -d --wait grafana
 ```
 
-The second command must return `True`. Check Docker is available:
-
-```powershell
-docker version
-docker compose version
-```
-
-## First-time setup
-
-Generate a local password file. This block preserves an existing `.env` file:
-
-```powershell
-if (Test-Path .env) {
-    Write-Host ".env already exists; keeping it."
-} else {
-    Set-Content -Path .env -Encoding ascii -Value ("POSTGRES_PASSWORD=" + [guid]::NewGuid().ToString("N"))
-}
-```
-
-Keep this file when reusing the existing database. Each teammate should create
-their own local password. The committed `.gitignore` excludes `.env`.
-Confirm this before committing project files:
-
-```powershell
-git check-ignore .env
-```
-
-Expected output: `.env`. Keep the password and `.env` contents private.
-
-Validate the configuration without displaying resolved environment values:
-
-```powershell
-docker compose config --quiet
-```
-
-No output indicates successful validation. Start the database:
-
-```powershell
-docker compose up -d --wait --wait-timeout 180
-docker compose ps
-```
-
-The service should show `healthy`. The first startup downloads the pinned image.
-Apply the schema file explicitly:
-
-```powershell
-docker compose exec -T db psql -h 127.0.0.1 -U hpc_admin -d hpc_logs -v ON_ERROR_STOP=1 -f /project-db/schema.sql
-```
-
-The `db` folder is mounted read-only at `/project-db` in the container.
-Startup alone does not run this project schema file. Run it for a fresh database;
-reapplying the same file is safe for the existing matching schema.
-The included `psql` client uses the password supplied through the container's
-`PGPASSWORD` environment variable, so a Windows PostgreSQL installation is not
-needed for these commands.
+On Linux, use the [Linux workflow](workflow.md#first-setup--linux-terminal),
+`docker compose` without the context override, and `.venv/bin/python`.
+The reference commands below use `docker compose`; on Windows add
+`--context desktop-linux` when that is the Docker Desktop Linux context.
 
 ## Table structure and validation
 
@@ -179,7 +134,7 @@ and survives `docker compose down` followed by `docker compose up`.
 Start the database or recreate its container while reusing the volume:
 
 ```powershell
-docker compose up -d --wait --wait-timeout 180
+docker compose up -d --wait --wait-timeout 180 db
 ```
 
 Stop the database:
@@ -217,8 +172,8 @@ Check the hypertable and row count:
 docker compose exec -T db psql -h 127.0.0.1 -U hpc_admin -d hpc_logs -c "SELECT hypertable_name FROM timescaledb_information.hypertables WHERE hypertable_schema = 'public'; SELECT COUNT(*) AS rows_loaded FROM public.cluster_snapshots;"
 ```
 
-Before the Issue #8 import, the snapshot row count should be **0**. After import,
-compare it with the accepted input records instead.
+A new database has zero snapshots. After loading, compare the count with the
+accepted CSV; the supplied archive baseline is **903,522** snapshots.
 
 Check the Windows host port:
 
@@ -236,7 +191,7 @@ container. Run each command separately and stop on errors:
 ```powershell
 docker compose exec -T db psql -h 127.0.0.1 -U hpc_admin -d hpc_logs -v ON_ERROR_STOP=1 -c "BEGIN; CREATE TABLE public.issue7_persistence_probe (marker TEXT PRIMARY KEY); INSERT INTO public.issue7_persistence_probe (marker) VALUES ('issue7-storage-ok'); COMMIT;"
 docker compose down
-docker compose up -d --wait --wait-timeout 180
+docker compose up -d --wait --wait-timeout 180 db
 docker compose exec -T db psql -h 127.0.0.1 -U hpc_admin -d hpc_logs -v ON_ERROR_STOP=1 -c "SELECT marker FROM public.issue7_persistence_probe; SELECT COUNT(*) AS rows_loaded FROM public.cluster_snapshots;"
 ```
 
@@ -268,7 +223,8 @@ Desktop 4.98.0, Docker Engine 29.9.2 and Docker Compose 5.6.1.
 | Snapshot rows after recreation | 0 |
 | Test-table cleanup | `DROP TABLE` completed |
 
-The database is ready for the historical-data loader in Issue #8.
+These are historical setup/persistence checks. Subsequent full ingestion and
+verification are recorded in [ingestion-validation.md](evidence/ingestion-validation.md).
 
 ## References
 

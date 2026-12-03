@@ -4,12 +4,23 @@ import json
 import re
 import subprocess
 import time
+from datetime import datetime, timezone
 from urllib.request import Request, urlopen
 from urllib.error import HTTPError
 
 from scripts.project import ROOT
 
 REPO = "chpc-tech-eval/switch-squad-hpc-log-viz"
+
+
+def audit_metadata():
+    now = datetime.now(timezone.utc)
+    revision = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
+    dirty = subprocess.check_output(
+        ["git", "status", "--porcelain", "--untracked-files=no"], cwd=ROOT, text=True
+    ).strip()
+    return {"reviewed_on": now.date().isoformat(), "reviewed_at": now.isoformat(),
+            "source_revision": revision, "source_dirty": bool(dirty)}
 
 
 def clean_public_evidence(value):
@@ -26,6 +37,7 @@ def clean_public_evidence(value):
 
 
 def main():
+    metadata = audit_metadata()
     result = subprocess.run(["git", "credential", "fill"], input="protocol=https\nhost=github.com\n\n", text=True, capture_output=True, check=True)
     credential = dict(line.split("=", 1) for line in result.stdout.splitlines() if "=" in line)
     auth = base64.b64encode((credential["username"] + ":" + credential["password"]).encode()).decode()
@@ -61,7 +73,7 @@ def main():
     except HTTPError as error:
         discussions = {"access_error_http_status": error.code}
     runs = request(base + "/actions/runs?per_page=20")["workflow_runs"]
-    output = {"reviewed_on": "2026-11-16", "original_entries": entries, "discussions": discussions,
+    output = {**metadata, "original_entries": entries, "discussions": discussions,
               "recent_ci": [{key: run[key] for key in ("id", "head_sha", "head_branch", "status", "conclusion", "html_url")} for run in runs]}
     path = ROOT / "docs/evidence/github-audit.json"
     output = clean_public_evidence(output)

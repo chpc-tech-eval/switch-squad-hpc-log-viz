@@ -88,5 +88,6 @@ test DSN. `python -m scripts.project integration` runs them in a fresh database.
 handling through Grafana. Browser/material tooling is optional: install
 `requirements-materials.txt` and follow submission/README.md.
 
-The older setup/database documents record earlier verification; this guide is
-the current end-to-end route. Do not treat a historical result as a current test.
+The setup and database guides provide environment and database reference details,
+including explicitly dated historical checks. This guide is the end-to-end route.
+Do not treat a historical result as a current test.

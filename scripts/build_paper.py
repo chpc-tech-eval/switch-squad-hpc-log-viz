@@ -60,20 +60,20 @@ def main():
                          'axes.spines.top':False,'axes.spines.right':False,'axes.spines.left':False,
                          'axes.spines.bottom':False,'pdf.fonttype':42})
     fig,axes=plt.subplots(1,2,figsize=(7.02,2.42))
-    fig.subplots_adjust(left=.065,right=.985,bottom=.23,top=.79,wspace=.31)
+    fig.subplots_adjust(left=.065,right=.985,bottom=.23,top=.76,wspace=.31)
     years=annual.year.to_numpy();ax=axes[0]
     ax.plot(years,annual.cpu,color=GREEN,lw=1.7,marker='o',ms=3,label='CPU: snapshot mean')
     ax.plot(years,annual.nodes,color=GOLD,lw=1.5,marker='s',ms=2.7,label='Running nodes: daily mean')
     ax.set_ylim(0,105);ax.set_yticks([0,25,50,75,100]);ax.yaxis.set_major_formatter(PercentFormatter(100,decimals=0))
     ax.set_xticks(years[::2]);ax.set_xticklabels(['2017*','2019','2021','2023','2025*'],fontsize=8)
-    ax.set_title('(a) Reported CPU and node use',fontsize=9,pad=30)
+    ax.set_title('(a) Reported CPU and node use',fontsize=9,pad=25)
     ax.legend(loc='lower left',bbox_to_anchor=(-.02,1.005),frameon=False,fontsize=7.2,ncol=1,labelspacing=.15)
     ax=axes[1];ix=np.arange(9)
     ax.bar(ix-.18,annual.running,.36,color=GREEN,label='Running')
     ax.bar(ix+.18,annual.queued,.36,color=GOLD,label='Queued')
     ax.set_ylim(0,750);ax.set_yticks([0,250,500,750]);ax.set_ylabel('Mean concurrent jobs',fontsize=8.2)
     ax.set_xticks(ix[::2]);ax.set_xticklabels(['2017*','2019','2021','2023','2025*'],fontsize=8)
-    ax.set_title('(b) Job occupancy and backlog',fontsize=9,pad=30)
+    ax.set_title('(b) Job occupancy and backlog',fontsize=9,pad=25)
     ax.legend(loc='lower center',bbox_to_anchor=(.5,1.01),ncol=2,frameon=False,fontsize=7.5)
     for ax in axes:
         ax.grid(axis='y',color=RULE,alpha=.6,lw=.5);ax.set_axisbelow(True);ax.tick_params(length=0,pad=3)

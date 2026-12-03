@@ -1,94 +1,53 @@
-\# Dataset Inventory
+# Historical HPC snapshot dataset inventory
 
+## Source and scope
 
+The supplied `logs.zip` contains **3,169 log files**. Records are aggregate
+cluster snapshots, usually five minutes apart. The archive has both
+comma-separated dated records and space-separated records, including time-only
+timestamps that need date context. Filenames alone do not establish completeness.
 
-\## Overview
+`docs/inventory_results.json` is the **historical initial inventory**, produced
+by the older comma-format inspection script. Its 290 malformed lines are not
+the canonical cleaner's rejection count. The current two-format cleaner accepts
+903,522 snapshots from 917,919 nonblank rows, with 12,489 extra identical copies,
+1,907 quarantined variants at 937 conflicting timestamps, and one rejected row.
+See [cleaning.md](cleaning.md) and [schema.md](schema.md) for the canonical rules.
 
+## Reproduce the legacy inventory
 
+`python -m scripts.inventory` requires extracted `logs/*.log` files under the
+repository root. Extract `logs.zip` into that root first. If no logs are found,
+or a log cannot be read, it aborts without replacing saved reports.
+A successful run replaces `docs/inventory_results.json` and this inventory
+summary with results for the supplied extracted files.
 
-The HPC log dataset is stored in \*\*logs.zip\*\* and contains \*\*3,169 log files\*\*. Each log file represents monitoring data for a single day and contains multiple timestamped records describing the state of the HPC cluster.
+For the canonical dataset use `python scripts/clean_logs.py --all`, which reads
+the archive directly and writes accepted records and quality reports under
+`data/cleaned/`; extraction is not required for that workflow.
 
-
-
-\## Dataset Structure
-
-
-
-\- Dataset file: `logs.zip`
-
-\- Number of log files: \*\*3,169\*\*
-
-\- File format: `.log`
-
-\- Record format: Plain text
-
-\- Timestamp interval: Approximately every 5 minutes
-
-
-
-\## Example File Names
-
-
-
-\- `logs/2017 07 24.log`
-
-\- `logs/2017-01-22.log`
-
-\- `logs/2017-01-23.log`
-
-\- `logs/2017-01-24.log`
-
-\- `logs/2017-01-25.log`
-
-
-
-\## Fields
-
-
+## Fields
 
 | Field | Description |
+|---|---|
+| `timestamp` | Recorded wall-clock time; source timezone is unconfirmed |
+| `jobs_running`, `jobs_queued` | Concurrent running jobs and queue backlog |
+| `jobs_held`, `jobs_exiting` | Optional additional aggregate job-state counts |
+| `nodes_running`, `nodes_offline`, `nodes_total` | Reported cluster node counts |
+| `nodes_running_percent` | Reported running-node percentage |
+| `cpu_used`, `cpu_total` | Reported CPU counters; counting units are unconfirmed |
+| `cpu_percent` | Reported CPU percentage; not independently verified hardware busy time |
 
-|--------|-------------|
+## Example record
 
-| Timestamp | Date and time the statistics were recorded |
-
-| jobs\_running | Number of jobs currently running |
-
-| jobs\_queued | Number of jobs waiting to run |
-
-| nodes\_running | Number of compute nodes currently running |
-
-| nodes\_offline | Number of offline nodes |
-
-| nodes\_total | Total number of nodes in the cluster |
-
-| nodes\_running\_percent | Percentage of nodes currently running |
-
-| cpu\_used | Number of CPUs currently in use |
-
-| cpu\_total | Total CPUs available |
-
-| cpu\_percent | Percentage of CPU utilisation |
-
-
-
-\## Example Record
-
-
+Exact comma-separated syntax, with literal underscores:
 
 ```text
-
-2017-01-22 08:25, jobs\_running=60, jobs\_queued=2, nodes\_running=484, nodes\_offline=17, nodes\_total=1012, nodes\_running\_percent=47.83%, cpu\_used=3960, cpu\_total=24448, cpu\_percent=16.20%
-
+2017-01-22 08:25, jobs_running=60, jobs_queued=2, nodes_running=484, nodes_offline=17, nodes_total=1012, nodes_running_percent=47.83%, cpu_used=3960, cpu_total=24448, cpu_percent=16.20%
 ```
 
-
-
-\## Summary
-
-
-
-The dataset provides time-series monitoring information for an HPC cluster. Each record captures workload activity, node availability, and CPU utilisation, making the dataset suitable for trend analysis, utilisation dashboards, and operational monitoring.
-
-
-
+Optional absent fields become NULL; they are not assumed to be zero. CPU values
+above 100% and cross-counter inconsistencies are preserved and flagged by the
+canonical cleaner. Running/queued counts describe occupancy/backlog, not
+completed-job throughput or individual waiting time. [Observed findings](analysis.md)
+and [full reproduction instructions](workflow.md) document the supported analysis.

@@ -75,3 +75,30 @@ Current machine-readable records: [material-exports.json](material-exports.json)
 [paper-poster-exports.json](paper-poster-exports.json) and
 [poster-analysis.json](poster-analysis.json). Build and validation commands are in
 [submission/README.md](../../submission/README.md).
+
+## Utility and figure checks — 3 December 2026
+
+- Local pytest: 47 passed, 2 database tests skipped, 13 subtests passed. New
+  inventory cases verify that missing/empty/unreadable input cannot replace
+  saved reports and that readable logs still generate results. The audit test
+  uses a fixed future clock and mocked Git/HTTP/credential access to verify
+  collection time and source-revision metadata without updating historical evidence.
+- Fresh environment initialization generated all three required credentials;
+  `docker compose --env-file <temporary-file> config --quiet` passed. No database
+  service was started for that configuration check. Schema/reader-role setup
+  remains covered by the separate pipeline workflow.
+- The literal inventory record in `docs/dataset_inventory.md` parsed through
+  the canonical parser. All 65 relative Markdown targets across root, docs
+  and submission pages resolved locally.
+- Rebuilt the annual source figure and technical paper after increasing title
+  clearance. The source figure and all four paper pages were rendered for review;
+  title placement was visually inspected. `scripts.validate_materials` now also
+  checks unclipped text bounds in all five source-figure PDFs.
+- The technical paper remains four A4 pages; the poster remains one A0 portrait
+  page. Findings and historical source evidence are unchanged.
+- A fresh staged-source export rebuilt the documents and passed the expanded
+  validator and full local pytest suite (47 passed, 2 skipped, 13 subtests).
+  PDF text, generated Markdown and paper PNG figures matched the working
+  outputs. It reused the existing Python environment rather than reinstalling
+  dependencies. The annual-title blocks now start 8.46 points inside the source
+  canvas, compared with −1.77 points before the layout correction.
