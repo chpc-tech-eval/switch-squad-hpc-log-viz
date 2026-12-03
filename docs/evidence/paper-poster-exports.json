@@ -1,0 +1,18 @@
+{
+  "technical-paper.pdf": {
+    "pages": 4,
+    "width_mm": 210.00000333333332,
+    "height_mm": 297.0000127777778,
+    "bytes": 48458,
+    "words": 1807,
+    "sha256": "54224a2c8288d6782887a33a8b05d8338b7bc1462e96783401d98a86afc1c14a"
+  },
+  "poster.pdf": {
+    "pages": 1,
+    "width_mm": 840.9999972222221,
+    "height_mm": 1189.0000702777777,
+    "bytes": 338093,
+    "words": 574,
+    "sha256": "b85664cca8c6e81cc8140c2051593397317986da7780e8449be22c4a7136c180"
+  }
+}

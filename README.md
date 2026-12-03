@@ -24,8 +24,22 @@ Run `python -m pytest -q` for unit tests and
 `python -m scripts.project integration` for isolated real-database tests.
 The latter creates its own disposable database and preserves historical data.
 
-Submission poster, journal, slides, screenshots, demo guide and checklist are
-in [submission/](submission/README.md). Review the checklist before submitting.
+## Final submission
+
+Switch Squad · Tshwane University of Technology
+
+Edwin Ngobeni; Jurry Tsoka; Tsholofelo Mokapu; Katleho Tsotetsi.
+
+The final requirements are a 2–5-page technical paper and an A0 poster, published
+in the team's public repository by **Friday, 4 December 2026**.
+
+- [Technical paper — four A4 pages](submission/technical-paper.pdf)
+- [Poster — A0 portrait, 841 × 1189 mm](submission/poster.pdf)
+- [Editable sources, exports and reproduction](submission/README.md)
+
+The [development journal](submission/journal.md) records the project history;
+it is separate from the technical paper. Supporting slides, actual screenshots
+and a public demonstration guide are in [submission/](submission/README.md).
 
 ## Project files
 
