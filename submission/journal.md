@@ -1,6 +1,6 @@
 # Switch Squad project journal
 
-Updated 20 November 2026.
+Updated 3 December 2026.
 
 ## Team contributions
 
@@ -50,24 +50,7 @@ Retrospective summary of repository changes and recorded validation results. Tes
 4. Extended the loader with strict validation, conflict detection and preflight accounting. Real TimescaleDB tests verified repeat imports and rollback recovery. All 43 tests and 13 subtests passed on Windows and inside the Linux tooling container.
 5. Loaded 903,522 accepted rows with zero failures. Reimport inserted zero and skipped 903,522 identical rows. Every row and all 12 fields matched the cleaned CSV; the Linux runner independently completed that comparison.
 6. Implemented SQL analysis and provisioned Grafana. All 36 panel/bucket API checks passed; the full count was 903,522 and an empty range returned zero. Chrome rendered the dashboard and passed a real bucket-dropdown click. Actual screenshots were saved.
-7. Prepared poster, slide, journal, demo and checklist sources/exports from the saved evidence. The implementation and materials were merged through PRs #27–30. Presentation rehearsal and final submission remain outstanding.
-
-## 20 November 2026 — presentation and final review allocation
-
-Responsibilities below cover presentation delivery and remaining review tasks. They do not replace the recorded development contributions or establish completion of the reviews.
-
-| Teammate | Presentation responsibility | Final review responsibility |
-|---|---|---|
-| Edwin | Slides 1–2: introduction, project purpose and source data; opening demo context | Check submission files and repository links; confirm organiser submission channel and cutoff |
-| Jurry | Slides 3 and 5: cleaning pipeline, quality accounting and ingestion; explain repeat imports | Review cleaning and loader explanations against saved quality and ingestion evidence |
-| Tsholo | Slides 4 and 8: deployment, service connections and testing; show verification during the demo | Run presentation-laptop preflight checks and review saved validation evidence |
-| Katleho | Slides 6–7: dashboard and findings; close on slide 11 | Review chart labels, reported findings and PDF readability against the analysis |
-
-Shared slide 9: Edwin explains unavailable metrics; Jurry explains conflicting and missing values; Tsholo explains deployment acceptance; Katleho explains interpretation limits.
-
-Shared slide 10 demonstration: Edwin introduces the historical range; Jurry explains accepted counts and duplicate handling; Katleho changes the date range and bucket and explains the charts; Tsholo opens verification evidence and explains the field comparison.
-
-All four teammates rehearse their sections, check handovers and answer questions about how their section connects to the full pipeline. Presentation and review duties are distributed across the team; completion is recorded only after the relevant action is performed.
+7. Prepared poster, slide, journal, demo and checklist sources/exports from the saved evidence. The implementation and materials were merged through PRs #27–30.
 
 ## 20 November 2026 — dashboard preparation
 
@@ -82,6 +65,10 @@ Checked that the local Grafana and database services were healthy. A corrected f
 - Unknown timezone, changing capacity, missing data and anomalous percentages limit interpretation.
 - Linux containers provide a portable application deployment across Windows and Linux hosts.
 
-## Evidence and outstanding requirements
+## Final technical deliverables — 3 December 2026
 
-Validation records are in docs/evidence/ and findings are in docs/analysis.md. On 17 November 2026, the mentor accepted the alternative metrics in issue #9 and the Linux-container deployment in issue #12. A separate VirtualBox cluster is not required. The final format, poster size and submission cutoff require organiser confirmation. Fresh-checkout reproduction and presentation rehearsal are tracked in submission/checklist.md.
+Final submission format is one technical paper of 2–5 pages and one A0 poster per team, published in the public repository by 4 December 2026. The technical report is separate from this development journal. Current exports and reproducibility instructions are in [submission/README.md](README.md).
+
+## Evidence and scope
+
+Recorded implementation checks are in docs/evidence/; findings are in docs/analysis.md. On 17 November 2026, the mentor accepted the alternative metrics in issue #9 and the Linux-container deployment in issue #12. A separate VirtualBox cluster is not required. Source timezone, CPU measurement semantics and unavailable job/node identifiers remain limitations.

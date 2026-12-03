@@ -1,21 +1,26 @@
 {
   "poster": {
-    "pdf_bytes": 291362,
     "pdf_pages": 1,
-    "linked_images_loaded": true,
-    "page_width_points": 1684.08,
-    "page_height_points": 2383.9199
+    "page_width_points": 2383.93701171875,
+    "page_height_points": 3370.393798828125,
+    "pdf_bytes": 338093
+  },
+  "technical-paper": {
+    "pdf_pages": 4,
+    "page_width_points": 595.2755737304688,
+    "page_height_points": 841.8897705078125,
+    "pdf_bytes": 48458
   },
   "slides": {
-    "pdf_bytes": 431547,
+    "pdf_bytes": 431545,
     "pdf_pages": 11,
     "linked_images_loaded": true,
     "page_width_points": 960.0,
     "page_height_points": 540.0
   },
   "journal": {
-    "pdf_bytes": 68297,
-    "pdf_pages": 4,
+    "pdf_bytes": 66128,
+    "pdf_pages": 3,
     "linked_images_loaded": true,
     "page_width_points": 594.95996,
     "page_height_points": 841.91998

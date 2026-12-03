@@ -7,8 +7,7 @@ the proposed metrics for #9 and the container deployment for #12.
 
 Discussion #13 identifies the supplied raw archive. Discussion #16 recommends
 Linux development and suggests Ubuntu through WSL2. The mentor confirmed in issue #12 that a separate VirtualBox cluster is not
-required and Docker Desktop with Linux containers is acceptable. Poster format, presentation duration and final
-submission details also require organiser confirmation.
+required and Docker Desktop with Linux containers is acceptable. The final submission, confirmed on 24 November 2026, requires one technical paper of 2–5 pages and one A0 poster per team in the public repository by Friday, 4 December 2026.
 
 | Requirement | Evidence / implementation | Limitation |
 |---|---|---|
@@ -21,7 +20,8 @@ submission details also require organiser confirmation.
 | Throughput and queue wait (#9) | Running/queued count trends instead | No job arrivals, completions or job histories; cannot calculate requested metrics |
 | Patterns and report (#10) | patterns.sql; docs/analysis.md | Changing capacity and gaps limit interpretation |
 | Grafana and interaction (#11) | Provisioned date filter, bucket selector, zoom, coverage panels | Historical dataset, not a live collection agent |
-| Poster, slides, demo (#12) | submission/ | Final team review and format confirmation required |
+| Final technical paper and poster | submission/technical-paper.pdf; submission/poster.pdf | Paper 2–5 pages; A0 portrait 841 × 1189 mm; due 4 December 2026 |
+| Supporting presentation and demo (#12) | submission/slides.pdf; submission/demo.md | Historical dashboard; limitations documented |
 | Project journal | submission/journal.md | History-derived entries explicitly retrospective |
 | VirtualBox cluster (#12 wording) | Linux-container deployment demonstrated | Separate VirtualBox cluster is not required; mentor confirmed 17 November |
 
@@ -38,4 +38,4 @@ The mentor accepted cluster-wide reported CPU and running/queued job counts as
 alternatives in [issue #9](https://github.com/chpc-tech-eval/switch-squad-hpc-log-viz/issues/9)
 on 17 November. This does not supply the absent per-node or individual-job data.
 [Deployment details](deployment.md) explain component locations and communication.
-Final presentation and submission-format checks remain under issue #12.
+The [final deliverables](../submission/README.md) include a technical paper separate from the development journal. Current PDF dimensions and page counts are recorded in docs/evidence/material-exports.json.

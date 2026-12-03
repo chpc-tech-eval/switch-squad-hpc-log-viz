@@ -1,4 +1,7 @@
-# Optional: export poster/slides and run browser QA with installed Chrome.
+# Document export workflow; also install requirements.txt for analysis dependencies.
 playwright==1.56.0
 python-pptx==1.0.2
 pypdf==6.1.1
+PyMuPDF==1.26.6
+reportlab==4.4.5
+matplotlib==3.10.7

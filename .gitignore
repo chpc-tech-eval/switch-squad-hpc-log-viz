@@ -6,3 +6,10 @@ data/
 *.log
 .pytest_cache/
 artifacts/
+
+# Local team learning materials
+/compose.learning.yaml
+/scripts/build_learning_guide.py
+/submission/learning-guide.html
+/submission/learning-guide.pdf
+/submission/assets/learning-guide-preview.png

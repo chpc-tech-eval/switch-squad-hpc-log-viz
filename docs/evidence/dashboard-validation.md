@@ -23,5 +23,5 @@ Machine-readable evidence: dashboard-api.json, browser-qa.json and
 database-verification.json. SQL output and descriptive findings are preserved in
 analysis.json and docs/analysis.md. Screenshot and API checks exercise rendering,
 selected interactions and queries; they do not establish organiser acceptance or
-every possible browser/device interaction. Manual drag-to-zoom rehearsal remains
-part of the team's live-demo preparation.
+every possible browser/device interaction. Manual drag-to-zoom behaviour was not
+included in the recorded browser checks.
