@@ -41,7 +41,7 @@ for number, line in enumerate(lines, start=1):
 
 if not records:
     raise ValueError(
-        "No records could be loaded. Share this error before continuing."
+        f"No records could be parsed from {SAMPLE_FILE} in logs.zip. Check its comma-separated key=value format."
     )
 
 frame = pd.DataFrame(records)

@@ -38,6 +38,17 @@ def main():
             results[name] = {'pages': len(document), 'width_mm': round(width, 3),
                              'height_mm': round(height, 3), 'text_present': True}
 
+    figures = sorted((ROOT / 'docs/assets').glob('*.pdf'))
+    assert figures, 'No source figure PDFs found'
+    for path in figures:
+        with fitz.open(path) as document:
+            for number, page in enumerate(document, 1):
+                # Unclipped extraction retains title bounds outside the figure canvas.
+                for block in page.get_text('blocks', clip=fitz.INFINITE_RECT()):
+                    canvas = fitz.Rect(-1, -1, page.rect.width + 1, page.rect.height + 1)
+                    assert canvas.contains(fitz.Rect(block[:4])), (path.name, number, block[:4])
+    results['source_figures_checked'] = len(figures)
+
     presentation = Presentation(ROOT / 'submission/slides.pptx')
     assert len(presentation.slides) == results['slides']['pages']
     with ZipFile(ROOT / 'submission/slides.pptx') as archive:

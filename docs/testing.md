@@ -1,66 +1,74 @@
-# Cleaning Pipeline Tests
+# Pipeline tests
 
-## Purpose
+## Run the complete suite
 
-The tests check the cleaning rules using small generated ZIP files. They verify
-the output records and quality reports without reading or changing the supplied
-project dataset. Temporary test files are removed after each test.
-
-This change keeps the 10 regression tests introduced with the cleaning pipeline
-and adds 11 edge-case tests. The expected total at this revision is 21 tests;
-some test methods also check several input values with subtests.
-
-## Run locally
-
-Open PowerShell inside the cloned project folder and run:
+Use the Python 3.13 environment from [workflow.md](workflow.md). Install the
+development dependencies, then run pytest from the repository root:
 
 ```powershell
-python -m unittest discover -s tests -p "test_*.py" -v
+.\.venv\Scripts\python.exe -m pip install -r requirements-dev.txt
+.\.venv\Scripts\python.exe -m pytest tests -q
 ```
 
-The test suite uses Python's standard library. No extra test package is required.
-The command should finish with `OK`. Read any failure before committing changes;
-the failure identifies the test and the expected behaviour that was not met.
+Linux uses `.venv/bin/python`. Pytest collects both unittest-style cleaning
+cases and function-based loader, utility and integration tests. Without an
+explicit `TEST_DATABASE_DSN`, the two real-database tests skip. A skip does not
+establish that database behaviour passed. The result reports the current count.
+
+`python -m unittest discover -s tests -p "test_*.py" -v` is the historical
+21-test cleaning-only subset. It does not collect the complete pytest suite.
+
+## Real database integration
+
+Initialize credentials and start the database as described in
+[database.md](database.md), then run:
+
+```powershell
+.\.venv\Scripts\python.exe -m scripts.project integration
+```
+
+The helper connects using the local project credentials, creates a uniquely
+named disposable database, runs pytest with its DSN and drops that database
+afterward. The account must have database-creation permission. Never point
+`TEST_DATABASE_DSN` at the historical dataset. The helper does not truncate it.
 
 ## Coverage
 
 | Area | Behaviour checked |
 |---|---|
-| Input formats | Comma-separated and space-separated snapshots |
-| Empty input | Empty logs and blank lines produce no invented snapshots |
-| Missing or invalid data | Required fields, invalid integers, repeated fields and invalid percentages are rejected |
-| Corrupt records | The original row and source location are preserved while later valid records continue processing |
-| Optional measurements | Empty CSV cells remain distinct from recorded zero values |
-| Timestamp context | A rejected metric does not lose a valid date; ambiguous backwards time-only records require a new explicit date |
-| Out-of-order dated input | Accepted snapshots are sorted chronologically |
-| Duplicates | Numeric formatting and field order do not hide repeats; comparison spans files |
-| Conflicts | All distinct conflicting variants are quarantined; timestamps and variants are counted separately |
-| Quality warnings | CPU percentages above 100 are preserved and flagged, following the schema |
-| Schema changes | Unrecognised fields are rejected for review |
-| Accounting | Mixed clean, rejected, duplicate and conflicting records account for every nonblank input once |
-| Archive contents | The command reports an error when the ZIP contains no log files |
+| Cleaning | Both formats; timestamp context; required/optional fields; NULL versus zero; sorted output |
+| Quality accounting | Duplicates; quarantine of all conflicting variants; warnings; rejected-row source details |
+| Loader | Header/row validation; BIGINT ranges; identical reimports; differing-row conflicts |
+| Real transactions | Constraints, rollback recovery and batch/row retries with TimescaleDB |
+| Inventory | Missing, empty or unreadable input preserves saved reports; valid input produces results |
+| Audit utility | Collection timestamp and source revision are saved without real network/credential access in the test |
 
-Regression cases are in `tests/test_clean_logs.py`. The additional cases are in
-`tests/test_clean_logs_edge_cases.py`, which reuses the existing fixture helpers.
+Tests use generated fixtures and temporary outputs. Full-archive counts and
+the complete database comparison are separate [recorded evidence](evidence/).
 
 ## Continuous integration
 
-The workflow `.github/workflows/tests.yml` runs the same discovery command in
-GitHub Actions on pushes and pull requests. It also supports a manual run.
-It uses an Ubuntu runner with Python 3.13. The cleaner and its tests use the
-standard library, so this workflow does not install the project's Pandas
-dependencies.
+[tests.yml](../.github/workflows/tests.yml) installs `requirements-dev.txt` on
+Python 3.13 and runs three jobs on pushes, pull requests or manual dispatch:
 
-The workflow is named **Cleaning pipeline tests** and its job is **Unit tests**.
-Check that the run for the new commit succeeds before merging the pull request.
-After merging, check the run on `main` as well.
+- **Unit tests:** pytest without a database DSN; real-database tests skip.
+- **database-integration:** pytest with a disposable TimescaleDB service.
+- **historical-dashboard:** environment initialization, schema/reader-role setup,
+  full cleaning, ingestion, CSV/database verification and Grafana panel checks.
 
-A branch push associated with an open pull request can produce both a push run
-and a pull-request run. Both use the same test command.
+[materials.yml](../.github/workflows/materials.yml) separately rebuilds and
+validates PDFs, source figures and presentation exports on Ubuntu 24.04 for
+pull requests or manual dispatch. The pinned browser exporter uses that runner.
 
-## Reporting results
+## Document checks
 
-In the pull request, record the local Python version, the number of tests run,
-whether the result was `OK`, and the GitHub Actions run link. These unit tests
-validate behaviour on generated cases. Full-archive processing results remain
-documented separately in `docs/cleaning.md`.
+After [rebuilding the submission materials](../submission/README.md#rebuild):
+
+```powershell
+.\.venv\Scripts\python.exe -m scripts.validate_materials
+```
+
+This checks document sizes and text, figure-source text bounds, local references
+and PPTX contents. It does not replace visual inspection or native PowerPoint
+rendering. [Materials validation](evidence/materials-validation.md) distinguishes
+dated historical evidence from newly executed checks.
